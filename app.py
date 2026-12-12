@@ -1,4 +1,4 @@
-"""Local-first Geo Data Quality Checker MVP."""
+"""GeoQA: a local-first vector data quality checker."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ MAX_UPLOAD_MB = 100
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 
 st.set_page_config(
-    page_title="Geo Data Quality Checker",
+    page_title="GeoQA",
     page_icon="🗺️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -277,8 +277,7 @@ if st.session_state.clear_repair_form:
     st.session_state.clear_repair_form = False
 
 with st.sidebar:
-    st.header("Load a dataset")
-    st.caption(f"Supported: GeoJSON, GeoPackage, zipped Shapefile, KML/KMZ, and CSV coordinates · Maximum upload: {MAX_UPLOAD_MB} MB")
+    st.header("Load data")
     uploaded_file = st.file_uploader(
         "Choose a vector file",
         type=["geojson", "json", "gpkg", "zip", "kml", "kmz", "csv"],
@@ -341,13 +340,6 @@ with st.sidebar:
                     st.success("Dataset loaded.")
                 except GeoDataError as exc:
                     st.error(str(exc))
-
-    st.divider()
-    if st.button("Load demo dataset", width="stretch", icon=":material/science:"):
-        try:
-            _set_loaded_data(SAMPLE_PATH.name, SAMPLE_PATH.read_bytes(), None)
-        except (OSError, GeoDataError) as exc:
-            st.error(f"Could not load the bundled demo: {exc}")
 
     with st.expander("Open a saved project", expanded=False, icon=":material/folder_open:"):
         project_file = st.file_uploader(
@@ -464,9 +456,6 @@ with st.sidebar:
                 st.session_state.batch_results["cancelled"] = True
                 st.rerun()
 
-    st.caption("No API key or paid data service is used. The map has no external basemap tiles.")
-
-
 _render_batch_results()
 data = st.session_state.working_data
 original_data = st.session_state.original_data
@@ -490,8 +479,8 @@ st.html(
 with st.container(key="gdc_header", border=True):
     with st.container(horizontal=True, vertical_alignment="center"):
         with st.container(gap=None):
-            st.title("Geo Data Quality Checker", icon=":material/map:", anchor=False)
-            st.caption("Inspect vector data, review findings, and preview repairs on a separate working copy.")
+            st.title("GeoQA", icon=":material/map:", anchor=False)
+            st.caption("Find vector issues. Review fixes. Export clean data.")
         if data is None:
             st.badge("No dataset loaded", icon=":material/folder_open:", color="gray")
         else:
@@ -499,28 +488,28 @@ with st.container(key="gdc_header", border=True):
 
 if data is None:
     with st.container(key="gdc_empty_state", border=True):
-        st.header("Start a quality review")
-        st.write("Choose a vector file in the sidebar, or try the included sample to explore the checks and repair preview.")
-        if st.button("Try the demo dataset", key="load_demo_empty_state", type="primary", icon=":material/science:"):
+        st.header("Start a review")
+        st.write("Upload a vector file or explore the workflow with sample data.")
+        if st.button("Load sample data", key="load_demo_empty_state", type="primary", icon=":material/science:"):
             try:
                 _set_loaded_data(SAMPLE_PATH.name, SAMPLE_PATH.read_bytes(), None)
                 st.rerun()
             except (OSError, GeoDataError) as exc:
                 st.error(f"Could not load the bundled demo: {exc}")
-        st.caption("Supports GeoJSON, GeoPackage, zipped Shapefile, KML/KMZ, and CSV coordinates. No API key is needed.")
+        st.caption("No setup or API key is needed for the sample.")
     st.stop()
 
 feature_id_column = st.session_state.feature_id_column
 all_fields = [column for column in data.columns if column not in {data.geometry.name, feature_id_column}]
 
 geometry_types = sorted({str(value) for value in data.geometry[~data.geometry.isna()].geom_type.dropna().unique()})
-with st.container(key="dataset_overview", border=True):
+with st.container(key="dataset_overview"):
     st.header("Dataset overview")
-    st.caption(f"Source: {st.session_state.source_name} · Layer: {st.session_state.layer_name or 'Vector features'} · Original preserved; edits use a working copy.")
+    st.caption(f"{st.session_state.source_name} · {st.session_state.layer_name or 'Vector features'}")
     with st.container(horizontal=True, gap="small"):
-        st.metric("Features", f"{len(data):,}", icon=":material/data_object:", border=True)
-        st.metric("Geometry types", ", ".join(geometry_types) if geometry_types else "None", icon=":material/polyline:", border=True)
-        st.metric("Coordinate system", data.crs.to_string() if data.crs is not None else "Unknown", icon=":material/public:", border=True)
+        st.metric("Features", f"{len(data):,}", icon=":material/data_object:")
+        st.metric("Geometry", ", ".join(geometry_types) if geometry_types else "None", icon=":material/polyline:")
+        st.metric("CRS", data.crs.to_string() if data.crs is not None else "Unknown", icon=":material/public:")
 
 if data.crs is None:
     st.warning(
@@ -535,13 +524,12 @@ elif data.crs.is_geographic:
         icon=":material/public:",
     )
 
-with st.container(key="required_fields_panel", border=True):
+with st.container(key="required_fields_panel"):
     st.header("Required fields")
-    st.caption("Select attributes that must contain a value. Checks include null and whitespace-only values.")
     required_fields = st.multiselect(
-        "Fields that should not be blank",
+        "Choose fields",
         options=all_fields,
-        help="Choose one or more attributes to include in the required-value check.",
+        help="Checks selected attributes for null and whitespace-only values.",
         on_change=lambda: st.session_state.update({"project_bundle_bytes": None}),
     )
 
@@ -561,7 +549,7 @@ with st.expander("Custom validation rules", expanded=False, icon=":material/rule
     st.text_area(
         "Edit rule-set JSON",
         key="custom_rule_editor",
-        height=250,
+        height=190,
         help="Supported kinds: required, allowed_values, numeric_range, geometry_type, min_area, max_area, min_length, max_length.",
     )
     if st.button("Apply custom rules", key="apply_custom_rule_set"):
@@ -579,7 +567,7 @@ with st.expander("Custom validation rules", expanded=False, icon=":material/rule
         st.text_area(
             "Describe rules, one per line",
             key="offline_rule_prompt",
-            height=110,
+            height=90,
             help="Examples: asset_id is required · status must be one of active, retired · population between 0 and 1000000 · geometry type must be Polygon",
         )
         if st.button("Draft validation rules", key="draft_offline_rules"):
@@ -668,10 +656,6 @@ with st.expander("Advanced spatial checks", expanded=False, icon=":material/trav
             min_gap_area=min_gap_area,
         )
         st.session_state.project_bundle_bytes = None
-        if data.crs is None or data.crs.is_geographic:
-            st.warning("Spatial checks require a known projected CRS. No distance or area check was run.")
-    if st.session_state.spatial_issues:
-        st.caption("Spatial checks have run. Re-run them after applying repairs or replacing the data.")
 
 issues = run_checks(data, required_fields, feature_id_column)
 try:
@@ -680,21 +664,19 @@ try:
 except ValueError as exc:
     st.warning(f"Custom rules need attention for this dataset: {exc}")
 issues.extend(st.session_state.spatial_issues)
-finding_count = sum(1 for issue in issues if issue["count"] > 0)
 issue_total = sum(issue["count"] for issue in issues)
 
-with st.container(key="quality_summary", border=True):
-    st.header("Quality findings")
+with st.container(key="quality_summary"):
+    st.header("Findings")
     with st.container(horizontal=True, gap="small"):
-        st.metric("Finding categories", f"{finding_count:,}", icon=":material/category:", border=True)
-        st.metric("Finding instances", f"{issue_total:,}", icon=":material/report:", border=True)
-        st.metric("Repairs applied", f"{len(st.session_state.repair_audit):,}", icon=":material/task_alt:", border=True)
+        st.metric("Finding instances", f"{issue_total:,}", icon=":material/report:")
+        st.metric("Repairs applied", f"{len(st.session_state.repair_audit):,}", icon=":material/task_alt:")
 
 visible_issues = [issue for issue in issues if issue["count"] > 0]
 issue_options = ["All features"] + [issue["key"] for issue in visible_issues]
 issue_by_key = {issue["key"]: issue for issue in visible_issues}
 selected_issue_key = st.selectbox(
-    "Highlight a finding on the map",
+    "Map highlight",
     options=issue_options,
     format_func=lambda key: "All features" if key == "All features" else _issue_label(issue_by_key[key]),
 )
@@ -702,8 +684,8 @@ selected_issue = issue_by_key.get(selected_issue_key)
 
 left_col, right_col = st.columns([1.25, 1], gap="large")
 with left_col:
-    with st.container(key="map_panel", border=True):
-        st.subheader("Map preview")
+    with st.container(key="map_panel"):
+        st.subheader("Map")
         if data.crs is None:
             st.info("Map hidden because the layer CRS is unknown. Confirm the correct CRS in your GIS software, then upload the updated file.")
         elif (~data.geometry.isna() & ~data.geometry.is_empty).any():
@@ -714,22 +696,19 @@ with left_col:
                         f"{selected_issue['count']:,} feature(s) flagged for {selected_issue['title']}. "
                         f"{selected_issue['description']}"
                     )
-                else:
-                    st.caption(f"Showing {len(data):,} features from {st.session_state.layer_name}.")
-                st_folium(map_object, height=500, use_container_width=True, returned_objects=[])
-                st.caption("No basemap tiles are used. Use the feature table below to inspect attributes.")
+                st_folium(map_object, height=430, use_container_width=True, returned_objects=[])
+                st.caption("Feature-only view · no basemap tiles")
             except Exception as exc:
                 st.warning(f"Could not render the map for this layer: {exc}")
         else:
             st.info("There are no geometries to display.")
 
 with right_col:
-    with st.container(key="findings_panel", border=True):
-        st.subheader("Findings by category")
+    with st.container(key="findings_panel"):
+        st.subheader("Finding types")
         if not visible_issues:
             st.success("No issues were found by the selected checks.", icon=":material/check_circle:")
         severity_labels = {"error": "Error", "warning": "Warning", "info": "Info"}
-        severity_colors = {"error": "red", "warning": "orange", "info": "blue"}
         severity_icons = {"error": ":material/error:", "warning": ":material/warning:", "info": ":material/info:"}
         for issue in visible_issues:
             severity = issue["severity"] if issue["severity"] in severity_labels else "info"
@@ -738,19 +717,18 @@ with right_col:
                 expanded=False,
                 icon=severity_icons[severity],
             ):
-                st.badge(severity_labels[severity], color=severity_colors[severity], icon=severity_icons[severity])
                 st.write(issue["description"])
                 if issue["details"]:
                     st.caption("; ".join(issue["details"][:5]))
                 if issue["examples"]:
                     st.caption("Example feature IDs: " + ", ".join(issue["examples"]))
 
-with st.expander("Inspect feature attributes", expanded=False, icon=":material/table_view:"):
+with st.expander("Feature table", expanded=False, icon=":material/table_view:"):
     geometry_label = f"{data.geometry.name} (WKT)"
     while geometry_label in data.columns:
         geometry_label = f"_{geometry_label}"
     display_data = pd.DataFrame(data.drop(columns=[feature_id_column, data.geometry.name], errors="ignore").copy())
-    session_id_label = "GDC session ID"
+    session_id_label = "Feature ID"
     while session_id_label in display_data.columns:
         session_id_label = f"_{session_id_label}"
     display_data.insert(0, session_id_label, data[feature_id_column].astype(str))
@@ -759,13 +737,22 @@ with st.expander("Inspect feature attributes", expanded=False, icon=":material/t
         display_data,
         width="stretch",
         hide_index=True,
-        alt="Feature attribute table for the loaded vector dataset, including generated session IDs.",
+        alt="Feature attribute table for the loaded vector dataset, including generated feature IDs.",
     )
 
 st.divider()
 st.header("Repair preview")
-st.caption("Choose fixes, inspect their effects, then apply them to the working copy. The uploaded source stays untouched.")
+st.caption("Repairs change a working copy. Preview the impact before applying; your source file stays untouched.")
 issue_counts = {issue["key"]: issue["count"] for issue in issues}
+repair_available = any(
+    [
+        issue_counts.get("empty_geometry", 0) > 0,
+        issue_counts.get("duplicate_geometry", 0) > 0,
+        issue_counts.get("invalid_geometry", 0) > 0,
+        bool(required_fields)
+        and any(issue_counts.get(f"missing_field::{field}", 0) > 0 for field in required_fields),
+    ]
+)
 with st.form("repair_form"):
     repair_cols = st.columns(2)
     with repair_cols[0]:
@@ -778,7 +765,12 @@ with st.form("repair_form"):
             key="choose_missing",
             disabled=not required_fields or not any(issue_counts.get(f"missing_field::{field}", 0) for field in required_fields),
         )
-    preview_clicked = st.form_submit_button("Preview selected repairs", type="primary", icon=":material/preview:")
+    preview_clicked = st.form_submit_button(
+        "Preview selected repairs",
+        type="primary",
+        icon=":material/preview:",
+        disabled=not repair_available,
+    )
 
 if preview_clicked:
     if not any([choose_empty, choose_duplicates, choose_invalid, choose_missing]):
@@ -851,7 +843,7 @@ if st.session_state.repair_preview is not None:
             if len(data) and (~data.geometry.isna() & ~data.geometry.is_empty).any():
                 st_folium(
                     make_issue_map(data, feature_id_column=feature_id_column, selected_issue=before_issue),
-                    height=350,
+                    height=300,
                     use_container_width=True,
                     returned_objects=[],
                     key="repair_comparison_before",
@@ -863,7 +855,7 @@ if st.session_state.repair_preview is not None:
             if len(preview_data) and (~preview_data.geometry.isna() & ~preview_data.geometry.is_empty).any():
                 st_folium(
                     make_issue_map(preview_data, feature_id_column=feature_id_column, selected_issue=after_issue),
-                    height=350,
+                    height=300,
                     use_container_width=True,
                     returned_objects=[],
                     key="repair_comparison_after",
@@ -929,7 +921,6 @@ if history is not None and (history.index > 0 or history.can_redo):
             st.rerun()
 
 st.header("Export")
-st.caption("Download the current working copy, quality reports, or a portable project bundle.")
 report = build_report(
     source_name=st.session_state.source_name,
     layer_name=st.session_state.layer_name,
@@ -937,22 +928,23 @@ report = build_report(
     issues=issues,
     audit_log=st.session_state.repair_audit,
 )
-with st.container(horizontal=True, gap="small"):
-    try:
-        geojson_bytes = to_geojson_bytes(data, feature_id_column)
-        st.download_button(
-            "Download GeoJSON",
-            data=geojson_bytes,
-            file_name="cleaned_data.geojson",
-            mime="application/geo+json",
-            icon=":material/download:",
-            width="content",
-        )
-    except GeoDataError as exc:
-        st.error(str(exc))
+try:
+    geojson_bytes = to_geojson_bytes(data, feature_id_column)
+    st.download_button(
+        "Download GeoJSON",
+        data=geojson_bytes,
+        file_name="cleaned_data.geojson",
+        mime="application/geo+json",
+        icon=":material/download:",
+        width="stretch",
+        type="primary",
+    )
+except GeoDataError as exc:
+    st.error(str(exc))
 
+with st.expander("More exports", expanded=False, icon=":material/download:"):
     if st.session_state.export_gpkg_bytes is None:
-        if st.button("Prepare GeoPackage export", icon=":material/package_2:", width="content"):
+        if st.button("Prepare GeoPackage", icon=":material/package_2:", width="stretch"):
             try:
                 st.session_state.export_gpkg_bytes = to_geopackage_bytes(data, feature_id_column)
             except GeoDataError as exc:
@@ -965,54 +957,54 @@ with st.container(horizontal=True, gap="small"):
             file_name="cleaned_data.gpkg",
             mime="application/geopackage+sqlite3",
             icon=":material/download:",
-            width="content",
+            width="stretch",
         )
 
-    st.download_button(
-        "Download JSON report",
+    report_cols = st.columns(2, gap="small")
+    report_cols[0].download_button(
+        "JSON report",
         data=report_json_bytes(report),
         file_name="quality_report.json",
         mime="application/json",
         icon=":material/data_object:",
-        width="content",
+        width="stretch",
     )
-    st.download_button(
-        "Download CSV report",
+    report_cols[1].download_button(
+        "CSV report",
         data=report_csv_bytes(report),
         file_name="quality_report.csv",
         mime="text/csv",
         icon=":material/table_view:",
-        width="content",
+        width="stretch",
     )
 
-with st.container(horizontal=True, gap="small"):
-    if st.button("Prepare shareable project", icon=":material/archive:", width="content"):
-        try:
-            st.session_state.project_bundle_bytes = create_project_bundle(
-                source_name=st.session_state.source_name,
-                source_layer=st.session_state.layer_name,
-                source_bytes=st.session_state.source_bytes or b"",
-                original_data=original_data,
-                working_data=data,
-                feature_id_column=feature_id_column,
-                rule_set=st.session_state.custom_rule_set,
-                audit_log=st.session_state.repair_audit,
-                report=report,
-            )
-        except GeoDataError as exc:
-            st.session_state.project_bundle_bytes = None
-            st.error(str(exc))
-    if st.session_state.project_bundle_bytes is not None:
+    st.caption("Project bundles include the source, working copies, rules, repair history, and quality report.")
+    if st.session_state.project_bundle_bytes is None:
+        if st.button("Prepare project bundle", icon=":material/archive:", width="stretch"):
+            try:
+                st.session_state.project_bundle_bytes = create_project_bundle(
+                    source_name=st.session_state.source_name,
+                    source_layer=st.session_state.layer_name,
+                    source_bytes=st.session_state.source_bytes or b"",
+                    original_data=original_data,
+                    working_data=data,
+                    feature_id_column=feature_id_column,
+                    rule_set=st.session_state.custom_rule_set,
+                    audit_log=st.session_state.repair_audit,
+                    report=report,
+                )
+            except GeoDataError as exc:
+                st.session_state.project_bundle_bytes = None
+                st.error(str(exc))
+    else:
         st.download_button(
-            "Download .gdcproj bundle",
+            "Download project bundle",
             data=st.session_state.project_bundle_bytes,
             file_name="geo_quality_project.gdcproj",
             mime="application/vnd.gdc.project+zip",
             icon=":material/download:",
-            width="content",
+            width="stretch",
         )
-    else:
-        st.caption("The project bundle includes the source, both data copies, active rules, repair history, and quality report.")
 
 with st.expander("About these checks", expanded=False, icon=":material/info:"):
     st.markdown(

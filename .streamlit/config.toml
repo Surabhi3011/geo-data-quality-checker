@@ -1,7 +1,7 @@
 # Cartographic field-work theme with a full light/dark appearance toggle.
 
 [theme]
-showWidgetBorder = true
+showWidgetBorder = false
 showSidebarBorder = true
 baseRadius = "6px"
 buttonRadius = "6px"
@@ -15,7 +15,7 @@ headingFontSizes = ["30px", "24px", "20px", "17px", "15px", "13px"]
 headingFontWeights = [700, 700, 600, 600, 500, 500]
 linkUnderline = false
 paddingTop = "0.75rem"
-paddingBottom = "2.5rem"
+paddingBottom = "1.5rem"
 
 [theme.light]
 primaryColor = "#0F766E"

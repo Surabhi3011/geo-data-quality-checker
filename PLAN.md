@@ -1,10 +1,10 @@
-# Geo Data Quality Checker — Build Plan
+# GeoQA — Build Plan
 
 ## 1. Product idea
 
 Build a local-first web app that helps GIS analysts inspect a vector dataset, understand data quality problems, and export a corrected copy. The app should make spatial errors visible and explainable instead of silently changing data.
 
-**Working name:** Geo Data Quality Checker  
+**Working name:** GeoQA
 **One-line pitch:** Upload a geospatial file, find data problems on a map, review safe repairs, and export a cleaned copy with a quality report.
 
 ## 2. Target user and problem

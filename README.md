@@ -1,4 +1,4 @@
-# Geo Data Quality Checker
+# GeoQA
 
 A local-first Streamlit app for finding, inspecting, and reporting quality problems in vector data. It offers previewable repairs on a separate working copy. No API key, paid service, or external basemap tiles are required.
 
@@ -111,7 +111,7 @@ Batch scans never apply repairs. For an individual dataset, the repair preview s
 
 ## Local project handoff and rule drafting
 
-Select **Prepare shareable project** to download a `.gdcproj` bundle with the uploaded source, original and working copies, active rules, repair history, and a quality report. Open the bundle in the app to continue the session on another machine. The app does not sync projects or share them automatically; anyone receiving the file can read its data, so share it through a channel appropriate for the dataset.
+Open **More exports** and select **Prepare project bundle** to create a `.gdcproj` bundle with the uploaded source, original and working copies, active rules, repair history, and a quality report. Download and open the bundle in the app to continue the session on another machine. The app does not sync projects or share them automatically; anyone receiving the file can read its data, so share it through a channel appropriate for the dataset.
 
 The optional offline rule drafter recognizes a small set of explicit patterns for required fields, allowed values, numeric ranges, geometry types, polygon areas, and line lengths. It converts them to editable JSON. It does not use a language model or send data anywhere; review and apply each generated rule set yourself.
 
