@@ -1,0 +1,39 @@
+{
+  "type": "FeatureCollection",
+  "name": "demo_issues",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"asset_id": "A-001", "name": "Central Plaza", "category": "public space"},
+      "geometry": {"type": "Point", "coordinates": [77.5946, 12.9716]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"asset_id": "A-002", "name": "Self-crossing park boundary", "category": "park"},
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[77.6000, 12.9700], [77.6100, 12.9800], [77.6000, 12.9800], [77.6100, 12.9700], [77.6000, 12.9700]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {"asset_id": "A-003", "name": "Duplicate plaza point", "category": "public space"},
+      "geometry": {"type": "Point", "coordinates": [77.5946, 12.9716]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"asset_id": null, "name": "Missing shape and asset ID", "category": "unknown"},
+      "geometry": null
+    },
+    {
+      "type": "Feature",
+      "properties": {"asset_id": "A-005", "name": "Coordinate out of range", "category": "survey point"},
+      "geometry": {"type": "Point", "coordinates": [181.0, 13.0]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"asset_id": "A-006", "name": "Empty polygon", "category": "park"},
+      "geometry": {"type": "Polygon", "coordinates": []}
+    }
+  ]
+}

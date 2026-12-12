@@ -1,0 +1,16 @@
+{
+  "dataset": "demo_issues.geojson",
+  "expected_when_asset_id_is_required": {
+    "missing_or_empty_geometry": 2,
+    "invalid_geometry": 1,
+    "exact_duplicate_geometry": 1,
+    "missing_asset_id": 1,
+    "mixed_geometry_types": true,
+    "coordinates_outside_geographic_bounds": 1
+  },
+  "notes": [
+    "GeoJSON follows the WGS 84 coordinate convention, so the app should not report its CRS as unknown merely because the older optional crs member is absent.",
+    "The self-crossing polygon is intentionally invalid and will be used to demonstrate a make-valid repair.",
+    "The empty polygon is intentionally included as an empty geometry case."
+  ]
+}
