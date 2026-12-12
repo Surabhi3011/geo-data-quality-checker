@@ -1,0 +1,78 @@
+# Cartographic field-work theme with a full light/dark appearance toggle.
+
+[theme]
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+font = "sans-serif"
+headingFont = "sans-serif"
+codeFont = "monospace"
+baseFontSize = 15
+baseFontWeight = 400
+codeFontSize = "13px"
+headingFontSizes = ["30px", "24px", "20px", "17px", "15px", "13px"]
+headingFontWeights = [700, 700, 600, 600, 500, 500]
+linkUnderline = false
+paddingTop = "0.75rem"
+paddingBottom = "2.5rem"
+
+[theme.light]
+primaryColor = "#0F766E"
+backgroundColor = "#FAFBF8"
+secondaryBackgroundColor = "#EFF3EF"
+textColor = "#172522"
+linkColor = "#0F766E"
+borderColor = "#D2DBD5"
+codeBackgroundColor = "#EFF3EF"
+codeTextColor = "#273A34"
+greenColor = "#16734E"
+redColor = "#B42318"
+yellowColor = "#8A5A00"
+orangeColor = "#C2410C"
+blueColor = "#245B8F"
+violetColor = "#6941A5"
+grayColor = "#53645D"
+chartCategoricalColors = ["#0F766E", "#334155", "#C2410C", "#6941A5", "#245B8F", "#16734E", "#B42318", "#8A5A00"]
+chartSequentialColors = ["#F0F8F5", "#D7EEE7", "#B7DFD4", "#8CCABB", "#5DB3A2", "#329789", "#147D72", "#0F655D", "#0C514C", "#073D3A"]
+dataframeBorderColor = "#D2DBD5"
+dataframeHeaderBackgroundColor = "#E5ECE7"
+dataframeHeaderTextColor = "#172522"
+
+[theme.dark]
+primaryColor = "#0F766E"
+backgroundColor = "#101918"
+secondaryBackgroundColor = "#1A2624"
+textColor = "#E6EFEB"
+linkColor = "#5EEAD4"
+borderColor = "#3A4944"
+codeBackgroundColor = "#1A2624"
+codeTextColor = "#D4E3DC"
+greenColor = "#55C797"
+redColor = "#FF7B72"
+yellowColor = "#EAC45E"
+orangeColor = "#FF9B65"
+blueColor = "#8CB9E7"
+violetColor = "#C2A1F2"
+grayColor = "#A7B7AF"
+chartCategoricalColors = ["#5EEAD4", "#A3B3C8", "#FF9B65", "#C2A1F2", "#8CB9E7", "#55C797", "#FF7B72", "#EAC45E"]
+chartSequentialColors = ["#073D3A", "#0C514C", "#0F655D", "#147D72", "#329789", "#5DB3A2", "#8CCABB", "#B7DFD4", "#D7EEE7", "#F0F8F5"]
+dataframeBorderColor = "#3A4944"
+dataframeHeaderBackgroundColor = "#23312D"
+dataframeHeaderTextColor = "#E6EFEB"
+
+[theme.light.sidebar]
+backgroundColor = "#F4F7F4"
+secondaryBackgroundColor = "#EAF0EC"
+textColor = "#172522"
+borderColor = "#D2DBD5"
+primaryColor = "#0F766E"
+linkColor = "#0F766E"
+
+[theme.dark.sidebar]
+backgroundColor = "#0C1413"
+secondaryBackgroundColor = "#172220"
+textColor = "#E6EFEB"
+borderColor = "#33413D"
+primaryColor = "#0F766E"
+linkColor = "#5EEAD4"
